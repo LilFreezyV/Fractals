@@ -5,16 +5,17 @@ def creating_l_system(iterations, axiom, rules) -> str:
     start_string = axiom
     if iterations == 0:
         return axiom
+    end_string = ""
     for _ in range(iterations):
-        start_string = axiom.replace('F', rules['F'])
-        axiom = start_string
-    end_string = axiom
+        end_string = "".join(rules[i] if i in rules else i for i in start_string)
+        start_string = end_string
+
     return end_string
 
 
 def drawing_l_system(t, instructions, angle, distance):
     count = 0
-    # turtle.tracer(100)
+    turtle.tracer(100)
     for command in instructions:
         if command == 'F':
             t.forward(distance)
@@ -31,7 +32,8 @@ def drawing_l_system(t, instructions, angle, distance):
             t.color('#42c9db')
 
 
-def main(iterations, axiom, rules, angle, pensize, distance, choice):
+def main(iterations, axiom, rules, angle, pensize, distance, choice, y_offset=0,
+         x_offset=0, offset_angle=0):
     instructions = creating_l_system(iterations, axiom, rules)
 
     t = turtle.Turtle(visible=False)
@@ -43,7 +45,7 @@ def main(iterations, axiom, rules, angle, pensize, distance, choice):
     t.pensize(pensize)
 
     t.penup()
-    t.left(180)
+    t.left(150)
     t.fd(500)
     t.rt(180)
     t.pendown()
@@ -52,7 +54,15 @@ def main(iterations, axiom, rules, angle, pensize, distance, choice):
     t.fd(500)
     t.pendown()
 
+    t.up()
+    t.backward(-x_offset)
+    t.left(90)
+    t.backward(-y_offset)
+    t.left(offset_angle)
+    t.down()
+    t.speed(0)
     drawing_l_system(t, instructions, angle, distance)
+    t.hideturtle()
 
     window.exitonclick()
 
@@ -60,7 +70,7 @@ def main(iterations, axiom, rules, angle, pensize, distance, choice):
 choice = input()
 print(choice)
 if choice == 'Снежинка Коха':
-    main(iterations=4,
+    main(iterations=7,
          axiom='F--F--F',
          rules={"F": "F+F--F+F"},
          angle=60,
@@ -100,7 +110,15 @@ elif choice == 'Pentaplexity':
          pensize=2,
          distance=10,
          choice=choice)
-
+elif choice == 'Ковёр Серпинского':
+    main(axiom="YF",
+         rules={"X": "YF+XF+Y", "Y": "XF-YF-X"},
+         iterations=6,  # TOP: 10
+         angle=60,
+         pensize=2,
+         distance=10,
+         choice=choice,
+         y_offset=-220)
 # 'Снежинка Коха'
 # 'Кривая Леви'
 # 'Плитки'
